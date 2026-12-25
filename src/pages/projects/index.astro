@@ -11,7 +11,8 @@ import { getLocations } from '../../lib/queries/location';
 import Button from '../../components/Button.astro';
 import MobileMenu from '../../components/Mobile-menu.astro';
 import Modal from '../../components/Modal.astro';
-import { links as socialLinks } from '../../lib/queries/social-link';
+import { getSocialLinks } from '../../lib/queries/social-link';
+const socialLinks = await getSocialLinks();
 const locations = await getLocations();
 const categories = await getCategories();
 ---
@@ -133,6 +134,12 @@ const categories = await getCategories();
                   .join(',') ?? '';
               // Локация — берём первый элемент массива (или пустую строку)
               const loc = project.location?.name ?? '';
+              const fallbackPreview = project.preview?.find(
+                (item: any) => item?.directus_files_id?.id
+              )?.directus_files_id;
+              const mobileImage = project.preview_mobile?.id
+                ? project.preview_mobile
+                : fallbackPreview;
               return (
                 <div class="projects-mobile__item">
                   <a
@@ -142,16 +149,18 @@ const categories = await getCategories();
                     data-categories={cats}
                     data-location={loc}
                   >
-                    <div class="frame">
-                      <Image
-                        alt=""
-                        layout="constrained"
-                        src={`${ASSETS_URL}/${project.preview_mobile?.id}`}
-                        width={project.preview_mobile?.width}
-                        height={project.preview_mobile?.height}
-                        cdn="directus"
-                      />
-                    </div>
+                    {mobileImage?.id && (
+                      <div class="frame">
+                        <Image
+                          alt={project.title || ''}
+                          layout="constrained"
+                          src={`${ASSETS_URL}/${mobileImage.id}`}
+                          width={mobileImage.width}
+                          height={mobileImage.height}
+                          cdn="directus"
+                        />
+                      </div>
+                    )}
                     <h2 class="text-small text-color-primary">{project.title}</h2>
                   </a>
                 </div>

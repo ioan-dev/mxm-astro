@@ -1,16 +1,26 @@
 ---
-import { safeJsonDebug } from '../utils/jsonHelpers';
-
 const {
   headline,
   projectStage,
-  projectTeam,
-  projectCategories,
-  projectAreas,
+  projectTeam = [],
+  projectCategories = [],
+  projectAreas = [],
   editor_left,
   editor_right,
   projectLocationDetails,
 } = Astro.props;
+
+const teamList = (Array.isArray(projectTeam) ? projectTeam : [])
+  .map((entry: any) => entry?.team_id ?? entry)
+  .filter((member: any) => Boolean(member?.name));
+
+const categoryList = (Array.isArray(projectCategories) ? projectCategories : [])
+  .map((entry: any) => entry?.categories_id ?? entry)
+  .filter((category: any) => Boolean(category?.name));
+
+const areaList = (Array.isArray(projectAreas) ? projectAreas : [])
+  .map((entry: any) => entry?.areas_id ?? entry)
+  .filter((area: any) => Boolean(area?.name));
 ---
 
 <div class="intro">
@@ -22,58 +32,68 @@ const {
 
       <div class="intro__body flow">
         <div class="intro__details details flow">
-          <div class="details__item">
-            <p class="text-medium text-color-secondary">Статус:</p>
-            <p class="text-medium">{projectStage}</p>
-          </div>
+          {
+            projectStage && (
+              <div class="details__item">
+                <p class="text-medium text-color-secondary">Статус:</p>
+                <p class="text-medium">{projectStage}</p>
+              </div>
+            )
+          }
 
-          <div class="details__item">
-            <p class="text-medium text-color-secondary">Команда:</p>
-            <p class="text-medium">
-              {
-                projectTeam.map((member: any, i: number) => (
-                  <>
-                    {member.type === 'Партнер' && member.link ? (
-                      <a href={member.link} target="_blank" rel="noopener">
-                        {member.name}
-                      </a>
-                    ) : (
-                      member.name
-                    )}
-                    {i < projectTeam.length - 1 ? ', ' : ''}
-                  </>
-                ))
-              }
-            </p>
-          </div>
+          {
+            teamList.length > 0 && (
+              <div class="details__item">
+                <p class="text-medium text-color-secondary">Команда:</p>
+                <p class="text-medium">
+                  {teamList.map((member: any, i: number) => (
+                    <>
+                      {member.type === 'Партнер' && member.link ? (
+                        <a href={member.link} target="_blank" rel="noopener">
+                          {member.name}
+                        </a>
+                      ) : (
+                        member.name
+                      )}
+                      {i < teamList.length - 1 ? ', ' : ''}
+                    </>
+                  ))}
+                </p>
+              </div>
+            )
+          }
 
-          <div class="details__item">
-            <p class="text-medium text-color-secondary">Тип проекта:</p>
-            <p class="text-medium">
-              {
-                projectCategories?.map((category: any, i: number) => (
-                  <>
-                    {category.categories_id.name}
-                    {i < projectCategories.length - 1 ? ', ' : ''}
-                  </>
-                ))
-              }
-            </p>
-          </div>
+          {
+            categoryList.length > 0 && (
+              <div class="details__item">
+                <p class="text-medium text-color-secondary">Тип проекта:</p>
+                <p class="text-medium">
+                  {categoryList.map((category: any, i: number) => (
+                    <>
+                      {category.name}
+                      {i < categoryList.length - 1 ? ', ' : ''}
+                    </>
+                  ))}
+                </p>
+              </div>
+            )
+          }
 
-          <div class="details__item">
-            <p class="text-medium text-color-secondary">Разделы:</p>
-            <p class="text-medium">
-              {
-                projectAreas.map((category: any, i: number) => (
-                  <>
-                    {category.name}
-                    {i < projectAreas.length - 1 ? ', ' : ''}
-                  </>
-                ))
-              }
-            </p>
-          </div>
+          {
+            areaList.length > 0 && (
+              <div class="details__item">
+                <p class="text-medium text-color-secondary">Разделы:</p>
+                <p class="text-medium">
+                  {areaList.map((area: any, i: number) => (
+                    <>
+                      {area.name}
+                      {i < areaList.length - 1 ? ', ' : ''}
+                    </>
+                  ))}
+                </p>
+              </div>
+            )
+          }
 
           {
             projectLocationDetails && (

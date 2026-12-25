@@ -1,6 +1,8 @@
 ---
 import ButtonLink from './Button-link.astro';
-import { links } from '../lib/queries/nav-links';
+import { getNavLinks } from '../lib/queries/nav-links';
+
+const links = await getNavLinks();
 ---
 
 <div class="mobile-menu">

@@ -7,55 +7,62 @@ const layoutClasses = {
   default: 'hero--default',
   full: 'hero--full',
   right: 'hero--right',
-};
+} as const;
 
 // Валидация пропса
-const validLayouts = ['default', 'full', 'right'];
+const validLayouts = ['default', 'full', 'right'] as const;
 const currentLayout = validLayouts.includes(layout) ? layout : 'default';
+const imageSrc = image ? `${ASSETS_URL}/${image}` : null;
 ---
 
 {
-  layout === 'default' && (
-    <div class:list={['flow', 'hero', layoutClasses[layout]]}>
+  currentLayout === 'default' && (
+    <div class:list={['flow', 'hero', layoutClasses[currentLayout]]}>
       <div class="hero__title-wrapper">
         <h1 class="heading-large">{projectTitle}</h1>
         <span class="text-small">{projectDate}</span>
       </div>
-      <div class="frame" data-frame-type="landscape">
-        <Image alt="" layout="fullWidth" src={`${ASSETS_URL}/${image}`} cdn="directus" />
-      </div>
+      {imageSrc && (
+        <div class="frame" data-frame-type="landscape">
+          <Image alt={projectTitle || ''} layout="fullWidth" src={imageSrc} cdn="directus" />
+        </div>
+      )}
     </div>
   )
 }
 
 {
-  layout === 'full' && (
-    <div class:list={['hero', layoutClasses[layout]]}>
+  currentLayout === 'full' && (
+    <div class:list={['hero', layoutClasses[currentLayout]]}>
       <div class="wrapper">
         <div class="hero__title-wrapper">
           <h1 class="heading-large">{projectTitle}</h1>
           <span class="text-small">{projectDate}</span>
         </div>
-        <div class="frame" data-frame-type="large-format">
-          <Image alt="" layout="fullWidth" src={`${ASSETS_URL}/${image}`} cdn="directus" />
-        </div>
+        {imageSrc && (
+          <div class="frame" data-frame-type="large-format">
+            <Image alt={projectTitle || ''} layout="fullWidth" src={imageSrc} cdn="directus" />
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
 {
-  layout === 'right' && (
-    <div class:list={['hero', layoutClasses[layout]]}>
+  currentLayout === 'right' && (
+    <div class:list={['hero', layoutClasses[currentLayout]]}>
       <div class="wrapper">
         <div class="grid">
           <div class="hero__title-wrapper">
             <h1 class="heading-large">{projectTitle}</h1>
             <span class="text-small">{projectDate}</span>
           </div>
-          <div class="frame" data-frame-type="large-format">
-            <Image alt="" layout="fullWidth" src={`${ASSETS_URL}/${image}`} cdn="directus" />
-          </div>
+          {imageSrc && (
+            <div class="frame" data-frame-type="large-format">
+              <Image alt={projectTitle || ''} layout="fullWidth" src={imageSrc} cdn="directus" />
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -67,9 +74,11 @@ const currentLayout = validLayouts.includes(layout) ? layout : 'default';
     <h1 class="heading-large">{projectTitle}</h1>
     <span class="text-small">{projectDate}</span>
   </div>
-  <div class="frame" data-frame-type="large-format">
-    <Image alt="" layout="fullWidth" src={`${ASSETS_URL}/${image}`} cdn="directus" />
-  </div>
+  {imageSrc && (
+    <div class="frame" data-frame-type="large-format">
+      <Image alt={projectTitle || ''} layout="fullWidth" src={imageSrc} cdn="directus" />
+    </div>
+  )}
 </div>
 
 <style>

@@ -1,6 +1,11 @@
-import { createDirectus, rest, readSingleton, readItems, readItem } from '@directus/sdk';
+import { createDirectus, rest, readSingleton, readItems } from '@directus/sdk';
 
-// Создаём клиент, указываем адрес твоего Directus
-const client = createDirectus('https://cms.max-mikhailov.com').with(rest());
+const DIRECTUS_URL =
+  import.meta.env.DIRECTUS_URL ||
+  import.meta.env.PUBLIC_DIRECTUS_URL ||
+  'https://cms.max-mikhailov.com';
 
-export { client, readSingleton, readItems, readItem };
+// Создаём клиент Directus
+const client = createDirectus(DIRECTUS_URL).with(rest());
+
+export { client, readSingleton, readItems, DIRECTUS_URL };

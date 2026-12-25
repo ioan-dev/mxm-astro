@@ -9,7 +9,8 @@ import BlockImages from '../../components/BlockImages.astro';
 import BlockText from '../../components/BlockText.astro';
 import MobileMenu from '../../components/Mobile-menu.astro';
 import Modal from '../../components/Modal.astro';
-import { links as socialLinks } from '../../lib/queries/social-link';
+import { getSocialLinks } from '../../lib/queries/social-link';
+const socialLinks = await getSocialLinks();
 const projects = await getProjects();
 
 const { slug } = Astro.params;

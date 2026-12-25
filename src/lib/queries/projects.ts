@@ -13,6 +13,33 @@ export async function getAllProjects() {
   ) as Promise<{ slug: string }[]>;
 }
 
+function normalizeM2MList<T>(items: any, key: string): T[] {
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((entry) => (entry && typeof entry === 'object' && key in entry ? entry[key] : entry))
+    .filter((item): item is T => Boolean(item));
+}
+
+function normalizeProject(project: any) {
+  if (!project) return null;
+
+  const areasM2M = normalizeM2MList<{ id?: number; name?: string }>(project.areas_m2m, 'areas_id');
+  const teamM2M = normalizeM2MList<{ id?: number; type?: string; name?: string; link?: string }>(
+    project.team_m2m,
+    'team_id'
+  );
+
+  return {
+    ...project,
+    // Пока идёт переход с O2M на M2M: берём новые связи, если они заполнены, иначе fallback на старые
+    areas: areasM2M.length > 0 ? areasM2M : normalizeM2MList(project.areas, 'areas_id'),
+    team: teamM2M.length > 0 ? teamM2M : normalizeM2MList(project.team, 'team_id'),
+    categories: Array.isArray(project.categories)
+      ? project.categories.filter((c: any) => Boolean(c?.categories_id?.name))
+      : [],
+  };
+}
+
 // Пока только title — будем добавлять поля по мере необходимости
 export async function getProjectBySlug(slug: string) {
   const items = (await client.request(
@@ -29,6 +56,11 @@ export async function getProjectBySlug(slug: string) {
         'location_details',
         {
           areas: ['name'],
+          areas_m2m: [
+            {
+              areas_id: ['id', 'name'],
+            },
+          ],
           location: ['name'],
           categories: [
             {
@@ -37,6 +69,11 @@ export async function getProjectBySlug(slug: string) {
           ],
           stage: ['name'],
           team: ['type', 'name', 'link'],
+          team_m2m: [
+            {
+              team_id: ['id', 'type', 'name', 'link'],
+            },
+          ],
           blocks: [
             'collection',
             {
@@ -64,12 +101,12 @@ export async function getProjectBySlug(slug: string) {
     })
   )) as any[];
 
-  return items[0] ?? null;
+  return normalizeProject(items[0] ?? null);
 }
 
 // Для каталога — список проектов с нужными полями
 export async function getAllProjectsForCatalog() {
-  return client.request(
+  const items = (await client.request(
     readItems('projects', {
       fields: [
         'title',
@@ -84,6 +121,11 @@ export async function getAllProjectsForCatalog() {
             },
           ],
           areas: ['name'],
+          areas_m2m: [
+            {
+              areas_id: ['id', 'name'],
+            },
+          ],
           location: ['name'],
           preview: ['directus_files_id.id', 'directus_files_id.width', 'directus_files_id.height'],
           preview_mobile: ['id', 'width', 'height'],
@@ -102,7 +144,9 @@ export async function getAllProjectsForCatalog() {
       },
       limit: -1,
     })
-  ) as Promise<any[]>;
+  )) as any[];
+
+  return items.map(normalizeProject).filter(Boolean) as any[];
 }
 
 // Заменён top-level await на функцию

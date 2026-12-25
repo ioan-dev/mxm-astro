@@ -5,7 +5,8 @@ import { Image } from '@unpic/astro';
 import ButtonLink from '../components/Button-link.astro';
 import MobileMenu from '../components/Mobile-menu.astro';
 import Modal from '../components/Modal.astro';
-import { links as socialLinks } from '../lib/queries/social-link';
+import { getSocialLinks } from '../lib/queries/social-link';
+const socialLinks = await getSocialLinks();
 ---
 
 <LayoutContacts>

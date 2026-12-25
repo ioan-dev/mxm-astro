@@ -1,8 +1,10 @@
 ---
-import { links } from '../lib/queries/nav-links';
+import { getNavLinks } from '../lib/queries/nav-links';
 import ButtonLink from './Button-link.astro';
 import Logo from './Logo.astro';
 import { Icon } from 'astro-icon/components';
+
+const links = await getNavLinks();
 ---
 
 <header class="header">

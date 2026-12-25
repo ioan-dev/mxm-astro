@@ -5,15 +5,15 @@ const layoutClasses = {
   columns: 'text-block--columns',
   full: 'text-block--full',
   full_Columns: 'text-block--full-columns',
-};
+} as const;
 
-const validLayouts = ['columns', 'full', 'full_Columns'];
+const validLayouts = ['columns', 'full', 'full_Columns'] as const;
 const currentLayout = validLayouts.includes(layout) ? layout : 'columns';
 ---
 
 {
-  layout === 'columns' && (
-    <div class:list={['text-block', layoutClasses[layout]]}>
+  currentLayout === 'columns' && (
+    <div class:list={['text-block', layoutClasses[currentLayout]]}>
       <div class="wrapper">
         <div class="grid">
           <div class="text-block__title">
@@ -31,8 +31,8 @@ const currentLayout = validLayouts.includes(layout) ? layout : 'columns';
 }
 
 {
-  layout === 'full' && (
-    <div class:list={['text-block', layoutClasses[layout]]}>
+  currentLayout === 'full' && (
+    <div class:list={['text-block', layoutClasses[currentLayout]]}>
       <div class="wrapper">
         <div class="grid">
           <div class="text-block__title">
@@ -49,8 +49,8 @@ const currentLayout = validLayouts.includes(layout) ? layout : 'columns';
 }
 
 {
-  layout === 'full_Columns' && (
-    <div class:list={['text-block', layoutClasses[layout]]}>
+  currentLayout === 'full_Columns' && (
+    <div class:list={['text-block', layoutClasses[currentLayout]]}>
       <div class="wrapper">
         <div class="grid">
           <div class="text-block__title">
