@@ -1,43 +1,84 @@
-# Astro Starter Kit: Minimal
+# Max Mikhailov Architecture — Frontend
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Фронтенд сайта архитектурного бюро **Max Mikhailov Architecture** (Нижний Новгород). Проект построен на **Astro 6** в SSR-режиме с **Directus CMS** в качестве источника контента и изображений.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Стек
 
-## 🚀 Project Structure
+- **Фреймворк:** [Astro 6](https://astro.build/) (`output: 'server'`, адаптер `@astrojs/node` в режиме `standalone`)
+- **CMS:** [Directus](https://directus.io/) (`@directus/sdk`)
+- **Изображения:** [`@unpic/astro`](https://unpic.pics/) с `cdn="directus"`
+- **Анимации и UI:** GSAP (`ScrollTrigger`, `Flip`, `SplitText`), Lenis, Swiper, `astro-icon`
+- **Стили:** PostCSS (`postcss-mixins`, `postcss-custom-media`, `postcss-media-minmax`, `postcss-pxtorem`), темы `dark` / `light` через `data-theme`
+- **Деплой:** Docker (multi-stage build на `node:22-alpine`, порт `3000`)
 
-Inside of your Astro project, you'll see the following folders and files:
+## Страницы
+
+| Маршрут | Файл | Описание |
+| :-- | :-- | :-- |
+| `/` | `src/pages/index.astro` | Главная страница из блоков Directus (`page_home`): hero со скролл-анимацией, о бюро, команда, избранные проекты, услуги, форма, прелоадер |
+| `/about` | `src/pages/about.astro` | Страница «О нас» из `page_about` |
+| `/projects` | `src/pages/projects/index.astro` | Каталог проектов с фильтрацией по категориям и локациям |
+| `/projects/[slug]` | `src/pages/projects/[slug].astro` | Детальная страница проекта с блочным контентом и переходом к соседним проектам |
+| `/contacts` | `src/pages/contacts.astro` | Страница контактов со ссылками из `social_link` |
+| `/404` | `src/pages/404.astro` | Страница ошибки 404 |
+
+## Структура проекта
 
 ```text
 /
-├── public/
+├── public/                 # Статические ресурсы (шрифты, SVG, favicon)
 ├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+│   ├── components/         # UI-компоненты и секции страниц
+│   │   └── sections/       # HeroImageScroll.astro
+│   ├── icons/              # SVG-иконки для astro-icon
+│   ├── layouts/            # Layout, LayoutHome, LayoutContacts
+│   ├── lib/
+│   │   ├── constants.js    # ASSETS_URL для медиа Directus
+│   │   ├── directus.ts     # Клиент @directus/sdk
+│   │   └── queries/        # Запросы к коллекциям и синглтонам Directus
+│   ├── modules/            # JS-модули анимаций и аккордеонов
+│   ├── pages/              # SSR-маршруты Astro
+│   ├── scripts/            # Общая клиентская логика layout (Lenis, тема)
+│   ├── styles/             # Переменные, шрифты, reset, утилиты и типографика
+│   └── utils/              # Вспомогательные функции
+├── astro.config.mjs
+├── Dockerfile
+├── postcss.config.cjs
+└── tsconfig.json
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Локальный запуск
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+```sh
+npm install
+npm run dev
+```
 
-Any static assets, like images, can be placed in the `public/` directory.
+После запуска сайт доступен на `http://localhost:4321`.
 
-## 🧞 Commands
+### Команды
 
-All commands are run from the root of the project, from a terminal:
+| Команда | Действие |
+| :-- | :-- |
+| `npm run dev` | Запуск dev-сервера |
+| `npm run build` | Production-сборка в `./dist/` |
+| `npm run preview` | Предпросмотр собранного проекта |
+| `npm run astro ...` | CLI-команды Astro |
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Запуск в Docker
 
-## 👀 Want to learn more?
+```sh
+docker build -t mxm-frontend .
+docker run -p 3000:3000 mxm-frontend
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Контейнер слушает `0.0.0.0:3000` (`ENV HOST=0.0.0.0`, `ENV PORT=3000`) и запускает `node ./dist/server/entry.mjs`.
+
+## Подключение к CMS
+
+Адрес Directus и базовый URL медиа задаются в:
+- `src/lib/directus.ts`
+- `src/lib/constants.js`
+- `src/utils/getImageUrl.js`
+
+Для корректной работы локально и на сервере должен быть доступен эндпоинт `https://cms.max-mikhailov.com`.
