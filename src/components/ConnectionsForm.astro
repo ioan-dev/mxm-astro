@@ -1,6 +1,11 @@
 ---
 import Button from './Button.astro';
-const { socialLinks = [] } = Astro.props;
+const { socialLinks = [], idPrefix = 'form' } = Astro.props;
+const nameId = `${idPrefix}-name`;
+const geoId = `${idPrefix}-geo`;
+const emailId = `${idPrefix}-email`;
+const taskId = `${idPrefix}-task`;
+const checkboxId = `${idPrefix}-checkbox`;
 ---
 
 <div class="connection__body">
@@ -22,31 +27,32 @@ const { socialLinks = [] } = Astro.props;
   <div class="connection__form">
     <form class="form">
       <div class="form__field">
-        <label class="form__label" for="">Имя</label>
-        <input class="form__input" type="text" name="name" id="" placeholder="Имя" />
+        <label class="form__label" for={nameId}>Имя</label>
+        <input class="form__input" type="text" name="name" id={nameId} placeholder="Имя" />
       </div>
       <div class="form__field">
-        <label class="form__label" for="geo">Местоположение</label>
-        <input class="form__input" type="text" name="geo" id="" placeholder="Местоположение" />
+        <label class="form__label" for={geoId}>Местоположение</label>
+        <input class="form__input" type="text" name="geo" id={geoId} placeholder="Местоположение" />
       </div>
       <div class="form__field">
-        <label class="form__label" for="">Почта</label>
-        <input class="form__input" type="email" name="email" id="" placeholder="Почта" />
+        <label class="form__label" for={emailId}>Почта</label>
+        <input class="form__input" type="email" name="email" id={emailId} placeholder="Почта" />
       </div>
       <div class="form__field">
-        <label class="form__label" for="">В чём заключается задача</label>
+        <label class="form__label" for={taskId}>В чём заключается задача</label>
         <textarea
           class="form__input form__input--task"
+          name="task"
+          id={taskId}
           cols="30"
           rows="10"
-          placeholder="Почта"
           placeholder="В чём заключается задача"></textarea>
       </div>
       <div class="form__submit-wrapper">
-        <Button size="large">Отправить</Button>
+        <Button size="large" type="submit">Отправить</Button>
         <div class="form__checkbox-wrapper">
-          <input type="checkbox" class="form__submit-checkbox" id="checkbox" />
-          <label for="checkbox" class="text-small line-height-large text-color-secondary">
+          <input type="checkbox" class="form__submit-checkbox" id={checkboxId} required />
+          <label for={checkboxId} class="text-small line-height-large text-color-secondary">
             Нажимая на кнопку, вы даете <a href="" class="text-small text-color-primary"
               >Cогласие на обработку своих персональных данных</a
             > и соглашаетесь с <a href="/" class="text-small text-color-primary"

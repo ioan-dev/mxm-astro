@@ -6,7 +6,7 @@ const { socialLinks = [] } = Astro.props;
 <div class="modal">
   <div class="grid">
     <div class="modal__inner">
-      <ConnectionsForm socialLinks={socialLinks} />
+      <ConnectionsForm socialLinks={socialLinks} idPrefix="modal-form" />
     </div>
   </div>
 
@@ -26,6 +26,10 @@ const { socialLinks = [] } = Astro.props;
     z-index: 10;
     opacity: 0;
     visibility: hidden;
+  }
+
+  :root[data-theme='light'] .modal {
+    background: rgba(251, 251, 251, 0.9);
   }
 
   .modal .grid {

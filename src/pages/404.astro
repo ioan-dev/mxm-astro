@@ -4,17 +4,21 @@ import { ASSETS_URL } from '../lib/constants';
 import { Image } from '@unpic/astro';
 import ButtonLink from '../components/Button-link.astro';
 import MobileMenu from '../components/Mobile-menu.astro';
+import Modal from '../components/Modal.astro';
+import { links as socialLinks } from '../lib/queries/social-link';
 ---
 
 <LayoutContacts>
   <div class="page-wrapper">
     <div class="grid">
       <div class="item item--left">
-        <div class="links">
+  <div class="links">
           <p class="text-small line-height-large text-color-secondary">
             К сожалению, такой страницы не существует.
           </p>
-          <ButtonLink iconRight="move-right-link" data-theme> Вернуться на главную </ButtonLink>
+          <a href="/" class="back-link label-small">
+            Вернуться на главную
+          </a>
         </div>
         <h1 class="title display-large text-uppercase">Ошибка</h1>
       </div>
@@ -34,6 +38,7 @@ import MobileMenu from '../components/Mobile-menu.astro';
     </div>
   </div>
   <MobileMenu />
+  <Modal socialLinks={socialLinks} />
 </LayoutContacts>
 
 <style>

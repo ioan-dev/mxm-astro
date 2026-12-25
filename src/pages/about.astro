@@ -1,17 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getAboutPage } from '../lib/queries/about';
+import { getHomePage } from '../lib/queries/page-home';
 import AbautPageTeam from '../components/AbautPageTeam.astro';
 import BlockText from '../components/BlockText.astro';
-import Form from '../components/Form.astro';
+import HomePageForm from '../components/HomePageForm.astro';
 import MobileMenu from '../components/Mobile-menu.astro';
+import Modal from '../components/Modal.astro';
 
-const aboutPage = await getAboutPage();
+const [aboutPage, page] = await Promise.all([getAboutPage(), getHomePage()]);
+const { socialLinks } = page;
 
 const blockComponents: Record<string, any> = {
   block_aboutpage_team: AbautPageTeam,
   block_text: BlockText,
-  section_form: Form,
+  section_form: HomePageForm,
 } as const;
 ---
 
@@ -25,12 +28,17 @@ const blockComponents: Record<string, any> = {
           // Если компонент не найден — пропускаем блок
           if (!Component) return null;
 
+          if (block.collection === 'section_form') {
+            return <Component item={block.item} socialLinks={socialLinks} />;
+          }
+
           return <Component {...block.item} />;
         })
       }
     </div>
   </div>
   <MobileMenu />
+  <Modal socialLinks={socialLinks} />
 </Layout>
 
 <style>

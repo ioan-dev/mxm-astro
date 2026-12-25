@@ -1,23 +1,16 @@
 ---
 // src/pages/projects/[slug].astro
 
-import { getAllProjects, getProjectBySlug } from '../../lib/queries/projects.js';
+import { getProjects, getProjectBySlug } from '../../lib/queries/projects.js';
 import Layout from '../../layouts/Layout.astro';
 import ProjectsHero from '../../components/ProjectsHero.astro';
 import ProjectsIntro from '../../components/ProjectsIntro.astro';
 import BlockImages from '../../components/BlockImages.astro';
 import BlockText from '../../components/BlockText.astro';
-import { getProjects } from '../../lib/queries/projects.js';
 import MobileMenu from '../../components/Mobile-menu.astro';
+import Modal from '../../components/Modal.astro';
+import { links as socialLinks } from '../../lib/queries/social-link';
 const projects = await getProjects();
-
-export async function getStaticPaths() {
-  const projects = await getAllProjects();
-
-  return projects.map((project) => ({
-    params: { slug: project.slug },
-  }));
-}
 
 const { slug } = Astro.params;
 const project = await getProjectBySlug(slug);
@@ -91,6 +84,7 @@ const nextProject = sorted[(currentIndex + 1) % sorted.length];
     </div>
   </div>
   <MobileMenu />
+  <Modal socialLinks={socialLinks} />
 </Layout>
 
 <style>

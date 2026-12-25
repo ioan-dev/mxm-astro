@@ -2,6 +2,7 @@
 import LayoutContacts from '../layouts/LayoutContacts.astro';
 import { links } from '../lib/queries/social-link';
 import MobileMenu from '../components/Mobile-menu.astro';
+import Modal from '../components/Modal.astro';
 ---
 
 <LayoutContacts>
@@ -47,6 +48,7 @@ import MobileMenu from '../components/Mobile-menu.astro';
     </div>
   </div>
   <MobileMenu />
+  <Modal socialLinks={links} />
 </LayoutContacts>
 
 <style>

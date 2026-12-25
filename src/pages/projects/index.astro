@@ -10,6 +10,8 @@ import { getLocations } from '../../lib/queries/location';
 
 import Button from '../../components/Button.astro';
 import MobileMenu from '../../components/Mobile-menu.astro';
+import Modal from '../../components/Modal.astro';
+import { links as socialLinks } from '../../lib/queries/social-link';
 const locations = await getLocations();
 const categories = await getCategories();
 ---
@@ -197,6 +199,7 @@ const categories = await getCategories();
     <div class="shadow"></div>
   </div>
   <MobileMenu />
+  <Modal socialLinks={socialLinks} />
 </Layout>
 <style>
   .page-wrapper {
@@ -563,8 +566,9 @@ const categories = await getCategories();
     const filterBtns = document.querySelectorAll('[data-filter]');
 
     function applyFilters() {
-      const cases = document.querySelectorAll('.projects__case');
+      const cases = document.querySelectorAll('.projects .projects__case');
       const previews = document.querySelectorAll('.projects__previews');
+      const mobileItems = document.querySelectorAll('.projects-mobile__item');
 
       function isVisible(el) {
         const elCats = el.dataset.categories || '';
@@ -579,6 +583,11 @@ const categories = await getCategories();
       });
       previews.forEach((el) => {
         el.style.display = isVisible(el) ? '' : 'none';
+      });
+      mobileItems.forEach((item) => {
+        const link = item.querySelector('.projects__case');
+        if (!link) return;
+        item.style.display = isVisible(link) ? '' : 'none';
       });
     }
 
