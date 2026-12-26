@@ -36,6 +36,11 @@ const Tag = isLink ? 'a' : 'button';
     cursor: pointer;
     text-decoration: none;
 
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     @media (--hover) {
       &:hover {
         background-color: var(--color-bg-secondary-inverse);

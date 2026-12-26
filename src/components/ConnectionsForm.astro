@@ -25,18 +25,44 @@ const checkboxId = `${idPrefix}-checkbox`;
     </ul>
   </div>
   <div class="connection__form">
-    <form class="form">
+    <form class="form" method="post" action="/api/contact" data-contact-form novalidate>
       <div class="form__field">
         <label class="form__label" for={nameId}>Имя</label>
-        <input class="form__input" type="text" name="name" id={nameId} placeholder="Имя" />
+        <input
+          class="form__input"
+          type="text"
+          name="name"
+          id={nameId}
+          placeholder="Имя"
+          required
+          minlength="2"
+          maxlength="150"
+          autocomplete="name"
+        />
       </div>
       <div class="form__field">
         <label class="form__label" for={geoId}>Местоположение</label>
-        <input class="form__input" type="text" name="geo" id={geoId} placeholder="Местоположение" />
+        <input
+          class="form__input"
+          type="text"
+          name="geo"
+          id={geoId}
+          placeholder="Местоположение"
+          maxlength="200"
+        />
       </div>
       <div class="form__field">
         <label class="form__label" for={emailId}>Почта</label>
-        <input class="form__input" type="email" name="email" id={emailId} placeholder="Почта" />
+        <input
+          class="form__input"
+          type="email"
+          name="email"
+          id={emailId}
+          placeholder="Почта"
+          required
+          maxlength="200"
+          autocomplete="email"
+        />
       </div>
       <div class="form__field">
         <label class="form__label" for={taskId}>В чём заключается задача</label>
@@ -46,12 +72,32 @@ const checkboxId = `${idPrefix}-checkbox`;
           id={taskId}
           cols="30"
           rows="10"
-          placeholder="В чём заключается задача"></textarea>
+          placeholder="В чём заключается задача"
+          required
+          minlength="5"
+          maxlength="4000"></textarea>
+      </div>
+      <div class="form__honeypot" aria-hidden="true">
+        <label for={`${idPrefix}-website`}>Website</label>
+        <input
+          type="text"
+          name="website"
+          id={`${idPrefix}-website`}
+          tabindex="-1"
+          autocomplete="off"
+        />
       </div>
       <div class="form__submit-wrapper">
-        <Button size="large" type="submit">Отправить</Button>
+        <Button size="large" type="submit" data-submit-btn>Отправить</Button>
+        <p class="form__status text-small" data-form-status role="status" aria-live="polite"></p>
         <div class="form__checkbox-wrapper">
-          <input type="checkbox" class="form__submit-checkbox" id={checkboxId} required />
+          <input
+            type="checkbox"
+            class="form__submit-checkbox"
+            name="consent"
+            id={checkboxId}
+            required
+          />
           <label for={checkboxId} class="text-small line-height-large text-color-secondary">
             Нажимая на кнопку, вы даете <a href="" class="text-small text-color-primary"
               >Cогласие на обработку своих персональных данных</a
@@ -64,6 +110,90 @@ const checkboxId = `${idPrefix}-checkbox`;
     </form>
   </div>
 </div>
+
+<script>
+  function initContactForms() {
+    const forms = document.querySelectorAll<HTMLFormElement>('form[data-contact-form]');
+    forms.forEach((form) => {
+      if (form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
+
+      const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit-btn]');
+      const statusEl = form.querySelector<HTMLElement>('[data-form-status]');
+      const defaultBtnText = submitBtn?.textContent?.trim() || 'Отправить';
+      let isSubmitting = false;
+
+      const setStatus = (message: string, state: 'idle' | 'success' | 'error') => {
+        if (!statusEl) return;
+        statusEl.textContent = message;
+        statusEl.dataset.state = state;
+      };
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        const data = new FormData(form);
+        const payload = {
+          name: String(data.get('name') ?? '').trim(),
+          geo: String(data.get('geo') ?? '').trim(),
+          email: String(data.get('email') ?? '').trim(),
+          task: String(data.get('task') ?? '').trim(),
+          website: String(data.get('website') ?? '').trim(),
+          consent: form.querySelector<HTMLInputElement>('input[name="consent"]')?.checked ?? false,
+          page_url: window.location.href,
+        };
+
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Отправляем...';
+        }
+        setStatus('', 'idle');
+
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const result = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+
+          if (!res.ok || !result.ok) {
+            setStatus(
+              result.error || 'Не удалось отправить заявку. Пожалуйста, попробуйте позже.',
+              'error'
+            );
+            return;
+          }
+
+          form.reset();
+          setStatus('Спасибо! Заявка отправлена, мы свяжемся с вами.', 'success');
+        } catch {
+          setStatus('Ошибка сети. Проверьте подключение и попробуйте ещё раз.', 'error');
+        } finally {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = defaultBtnText;
+          }
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initContactForms);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initContactForms);
+  } else {
+    initContactForms();
+  }
+</script>
 
 <style>
   .connection__body {
@@ -110,6 +240,31 @@ const checkboxId = `${idPrefix}-checkbox`;
 
   .form__input--task {
     resize: none;
+  }
+
+  .form__honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form__status {
+    min-height: 1.2em;
+    color: var(--color-text-secondary);
+  }
+
+  .form__status[data-state='idle']:empty {
+    display: none;
+  }
+
+  .form__status[data-state='success'] {
+    color: var(--color-text-primary);
+  }
+
+  .form__status[data-state='error'] {
+    color: #d93025;
   }
 
   .form__submit-wrapper {
