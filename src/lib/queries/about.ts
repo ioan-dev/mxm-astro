@@ -19,6 +19,17 @@ export async function getAboutPage() {
                   },
                 ],
                 block_text: ['layout', 'headline', 'editor_top', 'editor_left', 'editor_right'],
+                block_images: [
+                  'size',
+                  'align',
+                  {
+                    builder: [
+                      {
+                        item: ['image', 'inverse'],
+                      },
+                    ],
+                  },
+                ],
                 section_form: ['headline'],
               },
             },
