@@ -56,6 +56,33 @@ const categories = await getCategories();
 
         <div class="projects grid">
           <div class="projects__case-wrapper flow">
+            <div class="projects__all-preview" aria-hidden="true">
+              {
+                projects.map((project: any) => {
+                  const fallbackPreview = project.preview?.find(
+                    (item: any) => item?.directus_files_id?.id
+                  )?.directus_files_id;
+                  const hoverImage = project.preview_mobile?.id
+                    ? project.preview_mobile
+                    : fallbackPreview;
+                  if (!hoverImage?.id) return null;
+                  return (
+                    <div class="projects__case-preview" data-slug={project.slug}>
+                      <div class="frame" data-frame-type="square">
+                        <Image
+                          alt=""
+                          width={180}
+                          height={180}
+                          breakpoints={[610, 1080, 1920]}
+                          src={`${ASSETS_URL}/${hoverImage.id}`}
+                          cdn="directus"
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              }
+            </div>
             {
               projects.map((project) => {
                 const cats =
@@ -329,6 +356,26 @@ const categories = await getCategories();
     position: sticky;
     top: 30vh;
   }
+
+  .projects__all-preview {
+    --flow-space: 0px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 180px;
+    height: 180px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .projects__case-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+
   .projects__previews-wrapper {
     grid-column: 5 / -1;
     overflow: hidden;
@@ -397,6 +444,10 @@ const categories = await getCategories();
   }
 
   @media (--tablet) {
+    .projects__all-preview {
+      display: none;
+    }
+
     .page-wrapper {
       --flow-space: 0px;
       padding-top: 90px;
@@ -563,10 +614,80 @@ const categories = await getCategories();
     });
   }
 
+  function initCasePreviewAnimation() {
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px)', () => {
+      const wrapper = document.querySelector('.projects__case-wrapper');
+      const previewContainer = wrapper?.querySelector('.projects__all-preview');
+      if (!wrapper || !previewContainer) return;
+
+      gsap.set(previewContainer, { xPercent: 10, yPercent: 12 });
+
+      const xTo = gsap.quickTo(previewContainer, 'x', { duration: 0.6, ease: 'power3' });
+      const yTo = gsap.quickTo(previewContainer, 'y', { duration: 0.6, ease: 'power3' });
+
+      const previews = previewContainer.querySelectorAll('.projects__case-preview');
+      gsap.set(previews, { clipPath: 'inset(100% 0% 0% 0%)' });
+
+      const previewBySlug = new Map();
+      previews.forEach((el) => {
+        if (el.dataset.slug) previewBySlug.set(el.dataset.slug, el);
+      });
+
+      const handleMouseMove = (e) => {
+        const rect = wrapper.getBoundingClientRect();
+        xTo(e.clientX - rect.left);
+        yTo(e.clientY - rect.top);
+      };
+
+      wrapper.addEventListener('mousemove', handleMouseMove);
+
+      const cases = wrapper.querySelectorAll('.projects__case');
+      const handlers = [];
+
+      cases.forEach((caseEl) => {
+        const targetPreview = previewBySlug.get(caseEl.dataset.slug);
+        if (!targetPreview) return;
+
+        const onEnter = () => {
+          gsap.to(targetPreview, {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.4,
+            ease: 'power2.out',
+            overwrite: 'auto',
+          });
+        };
+
+        const onLeave = () => {
+          gsap.to(targetPreview, {
+            clipPath: 'inset(100% 0% 0% 0%)',
+            duration: 0.4,
+            ease: 'power2.in',
+            overwrite: 'auto',
+          });
+        };
+
+        caseEl.addEventListener('mouseenter', onEnter);
+        caseEl.addEventListener('mouseleave', onLeave);
+        handlers.push({ caseEl, onEnter, onLeave });
+      });
+
+      return () => {
+        wrapper.removeEventListener('mousemove', handleMouseMove);
+        handlers.forEach(({ caseEl, onEnter, onLeave }) => {
+          caseEl.removeEventListener('mouseenter', onEnter);
+          caseEl.removeEventListener('mouseleave', onLeave);
+        });
+      };
+    });
+  }
+
   // На:
   document.addEventListener('DOMContentLoaded', () => {
     initHoverSync();
     initFilters();
+    initCasePreviewAnimation();
   });
 
   // И добавить саму функцию:
