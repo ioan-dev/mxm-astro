@@ -160,8 +160,12 @@ async function sendToTelegram(record: {
         'Проверьте детали в админке Directus (коллекция submissions).',
       ];
 
+  const telegramApiBase = (
+    readEnv('TELEGRAM_API_BASE') || 'https://api.telegram.org'
+  ).replace(/\/+$/, '');
+
   try {
-    const res = await fetchWithTimeout(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    const res = await fetchWithTimeout(`${telegramApiBase}/bot${botToken}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
