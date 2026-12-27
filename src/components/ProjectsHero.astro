@@ -125,11 +125,21 @@ const imageSrc = image ? `${ASSETS_URL}/${image}` : null;
       position: absolute;
       top: 0;
       left: var(--spacing-4);
+      z-index: 10;
     }
     .frame {
+      position: relative;
       aspect-ratio: 8 / 5;
       width: 100%;
       grid-column: 5 / span 8;
+
+      &::after {
+        position: absolute;
+        content: '';
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(13, 13, 13, 1) 0%, rgba(13, 13, 13, 0) 100%);
+      }
     }
   }
 
