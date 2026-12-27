@@ -141,24 +141,20 @@ async function sendToTelegram(record: {
   const chatId = readEnv('TELEGRAM_CHAT_ID');
   if (!botToken || !chatId) return { ok: false, skipped: true };
 
-  // По умолчанию отправляем полные данные заявки.
-  // Если нужно не передавать ПДн в Telegram, задайте TELEGRAM_INCLUDE_DETAILS=false.
-  const includeDetails = readEnv('TELEGRAM_INCLUDE_DETAILS').toLowerCase() !== 'false';
+  // Без персональных данных в Telegram: только номер заявки, описание задачи и ссылка на админку.
   const idLabel = record.id !== undefined ? ` #${escapeHtml(String(record.id))}` : '';
+  const directusUrl = (
+    readEnv('DIRECTUS_URL') ||
+    readEnv('PUBLIC_DIRECTUS_URL') ||
+    'https://cms.max-mikhailov.com'
+  ).replace(/\/+$/, '');
+  const collection = readEnv('DIRECTUS_SUBMISSIONS_COLLECTION') || 'submissions';
 
-  const lines = includeDetails
-    ? [
-        `<b>Новая заявка${idLabel}</b>`,
-        `<b>Имя:</b> ${escapeHtml(record.name)}`,
-        record.geo ? `<b>Локация:</b> ${escapeHtml(record.geo)}` : null,
-        `<b>Почта:</b> ${escapeHtml(record.email)}`,
-        `<b>Задача:</b>\n${escapeHtml(record.task)}`,
-        record.page_url ? `<b>Страница:</b> ${escapeHtml(record.page_url)}` : null,
-      ].filter(Boolean)
-    : [
-        `<b>Новая заявка${idLabel}</b>`,
-        'Проверьте детали в админке Directus (коллекция submissions).',
-      ];
+  const lines = [
+    `<b>Новая заявка${idLabel}</b>`,
+    `<b>Задача:</b>\n${escapeHtml(record.task)}`,
+    `Контакты доступны в Directus: ${escapeHtml(`${directusUrl}/admin/content/${collection}`)}`,
+  ];
 
   const telegramApiBase = (
     readEnv('TELEGRAM_API_BASE') || 'https://api.telegram.org'
