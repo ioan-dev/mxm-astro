@@ -32,9 +32,32 @@ const currentIndex = sorted.findIndex((p) => p.slug === slug);
 
 const prevProject = sorted[(currentIndex - 1 + sorted.length) % sorted.length];
 const nextProject = sorted[(currentIndex + 1) % sorted.length];
+
+const introBlock = project.blocks?.find((b: any) => b?.collection === 'block_projects_intro')?.item;
+const stripHtml = (value: unknown) =>
+  typeof value === 'string'
+    ? value
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    : '';
+const fallbackDescription =
+  stripHtml(introBlock?.editor_left) ||
+  stripHtml(introBlock?.editor_right) ||
+  stripHtml(introBlock?.headline) ||
+  `Проект ${project.title} — архитектурное бюро Max Mikhailov Architecture.`;
+const projectSeoTitle = project.seo?.title?.trim() || `${project.title} — Max Mikhailov Architecture`;
+const projectSeoDescription =
+  project.seo?.meta_description?.trim() || fallbackDescription.slice(0, 160);
 ---
 
-<Layout isProject>
+<Layout
+  isProject
+  title={projectSeoTitle}
+  description={projectSeoDescription}
+  noIndex={Boolean(project.seo?.no_index)}
+  noFollow={Boolean(project.seo?.no_follow)}
+>
   <div class="page-wrapper flow">
     <!-- <pre>
       {safeJsonDebug( projects )}

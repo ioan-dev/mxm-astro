@@ -17,7 +17,7 @@ import MobileMenu from '../components/Mobile-menu.astro';
 
 // Один вызов — вся логика скрыта в отдельном файле
 const page = await getHomePage();
-const { blocks, socialLinks } = page;
+const { blocks, socialLinks, seo } = page;
 
 type BlockType = 'block_homepage_hero' | 'block_homepage_team' | 'block_homepage_about';
 
@@ -34,7 +34,12 @@ const BlockComponents = {
 <!-- <pre>
   {safeJsonDebug(blocks )}
 </pre> -->
-<LayoutHome>
+<LayoutHome
+  title={seo?.title}
+  description={seo?.meta_description}
+  noIndex={Boolean(seo?.no_index)}
+  noFollow={Boolean(seo?.no_follow)}
+>
   <div class="page-wrapper flow flow-space-large">
     {
       blocks.map((block: any) => {

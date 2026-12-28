@@ -2,6 +2,22 @@
 import Footer from '../components/Footer.astro';
 import HeaderHome from '../components/HeaderHome.astro';
 import '../styles/main.css';
+const DEFAULT_TITLE = 'Max Mikhailov Architecture — архитектурное бюро';
+const DEFAULT_DESCRIPTION =
+  'Архитектурное бюро Max Mikhailov Architecture: проектирование жилых домов, отелей, общественных пространств и интерьеров.';
+
+interface Props {
+  title?: string | null;
+  description?: string | null;
+  noIndex?: boolean;
+  noFollow?: boolean;
+}
+
+const { title, description, noIndex = false, noFollow = false } = Astro.props;
+
+const pageTitle = title?.trim() || DEFAULT_TITLE;
+const pageDescription = description?.trim() || DEFAULT_DESCRIPTION;
+const robots = [noIndex ? 'noindex' : null, noFollow ? 'nofollow' : null].filter(Boolean).join(', ');
 ---
 
 <!doctype html>
@@ -9,8 +25,9 @@ import '../styles/main.css';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Title</title>
-    <meta name="description" content="description" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    {robots && <meta name="robots" content={robots} />}
   </head>
   <body>
     <HeaderHome />

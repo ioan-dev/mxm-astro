@@ -54,6 +54,7 @@ export async function getProjectBySlug(slug: string) {
         'sort',
         'date',
         'location_details',
+        'seo',
         {
           areas: ['name'],
           areas_m2m: [

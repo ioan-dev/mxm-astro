@@ -9,7 +9,12 @@ import { getSocialLinks } from '../lib/queries/social-link';
 const socialLinks = await getSocialLinks();
 ---
 
-<LayoutContacts>
+<LayoutContacts
+  title="Страница не найдена — Max Mikhailov Architecture"
+  description="Запрашиваемая страница не найдена."
+  noIndex={true}
+  noFollow={true}
+>
   <div class="page-wrapper">
     <div class="grid">
       <div class="item item--left">

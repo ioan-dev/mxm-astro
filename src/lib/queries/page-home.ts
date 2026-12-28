@@ -115,6 +115,7 @@ const blockFields = {
 
 // Полная схема полей для singleton page_home
 const fields = [
+  'seo',
   {
     blocks: [
       'collection',
