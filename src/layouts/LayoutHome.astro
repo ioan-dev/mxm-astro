@@ -1,6 +1,7 @@
 ---
 import Footer from '../components/Footer.astro';
 import HeaderHome from '../components/HeaderHome.astro';
+import { getGlobals } from '../lib/queries/globals';
 import '../styles/main.css';
 const DEFAULT_TITLE = 'Max Mikhailov Architecture — архитектурное бюро';
 const DEFAULT_DESCRIPTION =
@@ -15,6 +16,9 @@ interface Props {
 
 const { title, description, noIndex = false, noFollow = false } = Astro.props;
 
+const globals = await getGlobals();
+const metrikaCode = typeof globals.metrika === 'string' ? globals.metrika.trim() : '';
+
 const pageTitle = title?.trim() || DEFAULT_TITLE;
 const pageDescription = description?.trim() || DEFAULT_DESCRIPTION;
 const robots = [noIndex ? 'noindex' : null, noFollow ? 'nofollow' : null].filter(Boolean).join(', ');
@@ -28,6 +32,7 @@ const robots = [noIndex ? 'noindex' : null, noFollow ? 'nofollow' : null].filter
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     {robots && <meta name="robots" content={robots} />}
+    {metrikaCode && <Fragment set:html={metrikaCode} />}
   </head>
   <body>
     <HeaderHome />
