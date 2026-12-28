@@ -467,6 +467,16 @@ const categories = await getCategories();
       display: none;
     }
 
+    .filters {
+      left: var(--spacing-4);
+      right: var(--spacing-4);
+      max-width: none;
+
+      :global(.button) {
+        width: 100%;
+      }
+    }
+
     .projects-mobile {
       row-gap: var(--spacing-4);
     }
