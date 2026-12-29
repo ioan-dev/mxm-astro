@@ -24,7 +24,7 @@ export async function getDocBySlug(slug: string): Promise<DocPage | null> {
           slug: { _eq: slug },
           status: { _eq: 'published' },
         },
-        fields: ['id', 'name', 'slug', 'rich', 'seo', 'date_updated'],
+        fields: ['id', 'name', 'slug', 'rich', 'seo'],
         limit: 1,
       })
     )) as DocPage[];
