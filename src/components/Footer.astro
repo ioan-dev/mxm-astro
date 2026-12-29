@@ -1,8 +1,9 @@
 ---
-import { client, readItems } from '../lib/directus.js';
+import { getGlobals } from '../lib/queries/globals';
+import { getSocialLinks } from '../lib/queries/social-link';
 
-const socialLinks = await client.request(readItems('social_link'));
-// const { socialLinks = [] } = Astro.props;
+const [socialLinks, globals] = await Promise.all([getSocialLinks(), getGlobals()]);
+const address = globals.address?.trim() || '';
 ---
 
 <footer class="footer">
@@ -13,7 +14,7 @@ const socialLinks = await client.request(readItems('social_link'));
 
         <div class="footer__desktop grid">
           <div class="footer__address text-small line-height-small">
-            Нижний Новгород, ул. Суетинская 1а , офис 212
+            {address}
           </div>
 
           <a class="footer__made label-small" href="#">Design by SHCH</a>
@@ -75,7 +76,7 @@ const socialLinks = await client.request(readItems('social_link'));
 
           <div class="repel">
             <div class="footer__address text-small line-height-small">
-              Нижний Новгород, ул. Суетинская 1а , офис 212
+              {address}
             </div>
           </div>
 

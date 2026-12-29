@@ -1,10 +1,12 @@
 ---
 import LayoutContacts from '../layouts/LayoutContacts.astro';
+import { getGlobals } from '../lib/queries/globals';
 import { getSocialLinks } from '../lib/queries/social-link';
 import MobileMenu from '../components/Mobile-menu.astro';
 import Modal from '../components/Modal.astro';
 
-const links = await getSocialLinks();
+const [links, globals] = await Promise.all([getSocialLinks(), getGlobals()]);
+const address = globals.address?.trim() || '';
 ---
 
 <LayoutContacts
@@ -44,7 +46,7 @@ const links = await getSocialLinks();
     </div>
 
     <div class="contacts__footer">
-      <p class="contacts__address text-small">Нижний Новгород, Белинского 29А, офис 21</p>
+      <p class="contacts__address text-small">{address}</p>
       <p class="contacts__caption caption text-color-secondary">
         *Instagram — проект компании Meta Platforms Inc., признанной экстремистской организацией и
         запрещённой в РФ

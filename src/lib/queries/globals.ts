@@ -2,6 +2,7 @@ import { client, readSingleton } from '../directus.js';
 
 export type GlobalsData = {
   metrika?: string | null;
+  address?: string | null;
 };
 
 let cachedGlobals: GlobalsData | null = null;
@@ -16,7 +17,7 @@ export async function getGlobals(): Promise<GlobalsData> {
 
   try {
     const result = (await client.request(
-      readSingleton('globals', { fields: ['metrika'] })
+      readSingleton('globals', { fields: ['metrika', 'address'] })
     )) as any;
     const data: GlobalsData = result?.data ?? result ?? {};
     cachedGlobals = data;
