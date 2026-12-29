@@ -382,7 +382,7 @@ const categories = await getCategories();
     width: 100%;
     height: 100%;
 
-    .frame > img {
+    .frame > :global(img) {
       filter: none;
     }
   }
@@ -410,14 +410,14 @@ const categories = await getCategories();
     --columns: 8;
     position: relative;
 
-    img {
+    :global(img) {
       max-width: 100% !important;
       max-height: 100% !important;
     }
   }
 
   .projects__previews.is-active {
-    & > .frame > img {
+    & > .frame > :global(img) {
       filter: grayscale(0);
     }
   }
@@ -434,7 +434,7 @@ const categories = await getCategories();
     align-items: flex-start;
     position: relative;
 
-    & > img {
+    & > :global(img) {
       height: auto;
     }
   }
@@ -447,7 +447,7 @@ const categories = await getCategories();
     }
 
     .projects__previews .frame {
-      & > img {
+      & > :global(img) {
         filter: grayscale(1);
         transition: filter 0.2s ease;
       }

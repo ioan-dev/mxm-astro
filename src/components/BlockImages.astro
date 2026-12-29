@@ -125,7 +125,7 @@ const safeItems = (Array.isArray(builder) ? builder : []).filter((block) =>
       flex-basis: 50%;
       aspect-ratio: 14 / 17;
 
-      & > img {
+      & > :global(img) {
         height: 100%;
       }
     }
@@ -162,7 +162,7 @@ const safeItems = (Array.isArray(builder) ? builder : []).filter((block) =>
       .frame {
         flex-basis: auto;
         aspect-ratio: auto;
-        img {
+        :global(img) {
           height: auto;
         }
       }
