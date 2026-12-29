@@ -1,5 +1,4 @@
 ---
-import { Image } from '@unpic/astro';
 import { ASSETS_URL } from '../lib/constants';
 
 interface Props {
@@ -23,9 +22,8 @@ const {
   alt = '',
   width,
   height,
-  layout = 'fullWidth',
   aspectRatio,
-  sizes,
+  sizes = '100vw',
   breakpoints = [480, 768, 1080, 1440, 1920],
   loading,
   decoding,
@@ -34,22 +32,40 @@ const {
   class: className,
 } = Astro.props;
 
-const fullSrc = src.startsWith('http') ? src : `${ASSETS_URL}/${src}`;
+const baseUrl = src.startsWith('http') ? src : `${ASSETS_URL}/${src}`;
+const sep = baseUrl.includes('?') ? '&' : '?';
+
+const buildUrl = (w?: number) => {
+  const params = [`format=webp`, `quality=${quality}`, `withoutEnlargement=true`, `fit=cover`];
+  if (w) {
+    params.push(`width=${w}`);
+    if (aspectRatio) {
+      params.push(`height=${Math.round(w / aspectRatio)}`);
+    }
+  }
+  return `${baseUrl}${sep}${params.join('&')}`;
+};
+
+const uniqueWidths = [...new Set(breakpoints)].sort((a, b) => a - b);
+const srcset = uniqueWidths.map((w) => `${buildUrl(w)} ${w}w`).join(', ');
+const fallbackSrc = buildUrl(uniqueWidths[uniqueWidths.length - 1]);
+
+const styleParts = ['object-fit:cover', 'width:100%'];
+if (aspectRatio) {
+  styleParts.push(`aspect-ratio:${aspectRatio}`);
+}
 ---
 
-<Image
-  src={fullSrc}
+<img
+  src={fallbackSrc}
+  srcset={srcset}
+  sizes={sizes}
   alt={alt}
   width={width}
   height={height}
-  layout={layout}
-  aspectRatio={aspectRatio}
-  sizes={sizes}
-  breakpoints={breakpoints}
-  loading={loading}
-  decoding={decoding}
-  priority={priority}
-  cdn="directus"
-  operations={{ directus: { format: 'webp', quality } }}
+  loading={loading ?? (priority ? 'eager' : 'lazy')}
+  decoding={decoding ?? (priority ? 'sync' : 'async')}
+  fetchpriority={priority ? 'high' : undefined}
+  style={styleParts.join(';')}
   class={className}
 />
