@@ -117,6 +117,8 @@ const socialLinks = await client.request(readItems('social_link'));
   .footer {
     padding-top: 320px;
     position: relative;
+    z-index: 1;
+    pointer-events: none;
   }
 
   .footer__desktop {
@@ -159,6 +161,7 @@ const socialLinks = await client.request(readItems('social_link'));
   .footer__body {
     padding-top: 90px;
     padding-bottom: var(--spacing-4);
+    pointer-events: auto;
 
     background: linear-gradient(0deg, rgb(13, 13, 13) 0%, rgba(13, 13, 13, 0) 100%);
 
