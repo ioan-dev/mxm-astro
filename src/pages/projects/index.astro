@@ -72,13 +72,12 @@ const categories = await getCategories();
                   return (
                     <div class="projects__case-preview" data-slug={project.slug}>
                       <div class="frame" data-frame-type="square">
-                        <OptimizedImage
+                        <img
                           alt=""
-                          layout="constrained"
-                          width={180}
-                          height={180}
-                          breakpoints={[180, 360]}
-                          src={`${ASSETS_URL}/${hoverImage.id}`}
+                          width="180"
+                          height="180"
+                          decoding="async"
+                          data-src={`${ASSETS_URL}/${hoverImage.id}?width=360&withoutEnlargement=true&fit=cover&format=webp&quality=82`}
                         />
                       </div>
                     </div>
@@ -113,7 +112,7 @@ const categories = await getCategories();
 
           <div class="projects__previews-wrapper flow">
             {
-              projects.map((project: any) => {
+              projects.map((project: any, projectIndex: number) => {
                 let preview = project.preview;
                 const cats =
                   project.categories
@@ -122,6 +121,7 @@ const categories = await getCategories();
                     .join(',') ?? '';
                 // Локация — берём первый элемент массива (или пустую строку)
                 const loc = project.location?.name ?? '';
+                const isAboveFold = projectIndex < 2;
                 return (
                   <a
                     class="projects__previews grid"
@@ -142,6 +142,7 @@ const categories = await getCategories();
                             height={item.directus_files_id.height}
                             sizes="(max-width: 1024px) 50vw, 17vw"
                             breakpoints={[320, 480, 768]}
+                            priority={isAboveFold}
                           />
                         </div>
                       );
@@ -671,6 +672,10 @@ const categories = await getCategories();
         if (!targetPreview) return;
 
         const onEnter = () => {
+          const lazyImg = targetPreview.querySelector('img[data-src]');
+          if (lazyImg && !lazyImg.getAttribute('src')) {
+            lazyImg.setAttribute('src', lazyImg.getAttribute('data-src'));
+          }
           gsap.to(targetPreview, {
             clipPath: 'inset(0% 0% 0% 0%)',
             duration: 0.4,
