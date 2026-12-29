@@ -1,0 +1,174 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MobileMenu from '../components/Mobile-menu.astro';
+import Modal from '../components/Modal.astro';
+import { getDocBySlug } from '../lib/queries/docs';
+import { getSocialLinks } from '../lib/queries/social-link';
+
+const { slug } = Astro.params;
+const [doc, socialLinks] = await Promise.all([getDocBySlug(slug ?? ''), getSocialLinks()]);
+
+if (!doc) {
+  return new Response(null, { status: 404 });
+}
+
+const stripHtml = (value: unknown) =>
+  typeof value === 'string'
+    ? value
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    : '';
+
+const seoTitle = doc.seo?.title?.trim() || `${doc.name || 'Документ'} — Max Mikhailov Architecture`;
+const seoDescription =
+  doc.seo?.meta_description?.trim() ||
+  stripHtml(doc.rich).slice(0, 160) ||
+  `${doc.name || 'Документ'} — Max Mikhailov Architecture.`;
+---
+
+<Layout
+  title={seoTitle}
+  description={seoDescription}
+  noIndex={Boolean(doc.seo?.no_index)}
+  noFollow={Boolean(doc.seo?.no_follow)}
+>
+  <main class="doc-page">
+    <div class="wrapper">
+      <div class="grid">
+        <div class="doc-page__header">
+          <h1 class="heading-large">{doc.name}</h1>
+        </div>
+        <article class="doc-page__content flow" set:html={doc.rich ?? ''} />
+      </div>
+    </div>
+  </main>
+  <MobileMenu />
+  <Modal socialLinks={socialLinks} />
+</Layout>
+
+<style>
+  .doc-page {
+    padding-top: 210px;
+    padding-bottom: var(--spacing-25);
+  }
+
+  .doc-page__header {
+    grid-column: 1 / -1;
+    margin-bottom: var(--spacing-12);
+  }
+
+  .doc-page__content {
+    --flow-space: var(--spacing-4);
+    grid-column: 1 / span 8;
+    font-size: 16px;
+    line-height: var(--lh-large);
+    color: var(--color-text-primary);
+  }
+
+  .doc-page__content :global(h2) {
+    margin-top: var(--spacing-12);
+    font-size: 24px;
+    line-height: var(--lh-medium);
+    font-weight: 600;
+  }
+
+  .doc-page__content :global(h3) {
+    margin-top: var(--spacing-8);
+    font-size: 18px;
+    line-height: var(--lh-medium);
+    font-weight: 600;
+  }
+
+  .doc-page__content :global(p) {
+    color: var(--color-text-secondary);
+  }
+
+  .doc-page__content :global(strong),
+  .doc-page__content :global(b) {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  .doc-page__content :global(ul),
+  .doc-page__content :global(ol) {
+    padding-left: 1.25em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    color: var(--color-text-secondary);
+  }
+
+  .doc-page__content :global(ul) {
+    list-style: disc;
+  }
+
+  .doc-page__content :global(ol) {
+    list-style: decimal;
+  }
+
+  .doc-page__content :global(a) {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .doc-page__content :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    display: block;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: var(--lh-large);
+    margin-block: var(--spacing-6);
+  }
+
+  .doc-page__content :global(th),
+  .doc-page__content :global(td) {
+    padding: var(--spacing-3) var(--spacing-4);
+    border: 1px solid var(--color-bg-secondary);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .doc-page__content :global(th) {
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-secondary);
+    font-weight: 600;
+  }
+
+  .doc-page__content :global(td) {
+    color: var(--color-text-secondary);
+  }
+
+  @media (--tablet) {
+    .doc-page {
+      padding-top: 130px;
+      padding-bottom: var(--spacing-16);
+    }
+
+    .doc-page__header {
+      margin-bottom: var(--spacing-8);
+    }
+
+    .doc-page__content {
+      grid-column: 1 / -1;
+      font-size: 14px;
+    }
+
+    .doc-page__content :global(h2) {
+      margin-top: var(--spacing-8);
+      font-size: 20px;
+    }
+
+    .doc-page__content :global(h3) {
+      margin-top: var(--spacing-6);
+      font-size: 16px;
+    }
+
+    .doc-page__content :global(th),
+    .doc-page__content :global(td) {
+      padding: var(--spacing-2) var(--spacing-3);
+    }
+  }
+</style>
