@@ -1,6 +1,6 @@
 ---
 import { ASSETS_URL } from '../lib/constants';
-import { Image } from '@unpic/astro';
+import OptimizedImage from './OptimizedImage.astro';
 
 interface Props {
   size: 'large' | 'medium' | 'small';
@@ -34,11 +34,11 @@ const safeItems = (Array.isArray(builder) ? builder : []).filter((block) =>
           <div class="grid">
             {safeItems.map((block) => (
               <div class="frame">
-                <Image
+                <OptimizedImage
                   alt=""
-                  layout="fullWidth"
                   src={`${ASSETS_URL}/${block.item.image}`}
-                  cdn="directus"
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  breakpoints={[480, 768, 1080, 1440, 1920]}
                 />
               </div>
             ))}
@@ -58,11 +58,11 @@ const safeItems = (Array.isArray(builder) ? builder : []).filter((block) =>
             <div class="frame-wrapper">
               {safeItems.map((block) => (
                 <div class="frame">
-                  <Image
+                  <OptimizedImage
                     alt=""
-                    layout="fullWidth"
                     src={`${ASSETS_URL}/${block.item.image}`}
-                    cdn="directus"
+                    sizes="(max-width: 1024px) 100vw, 33vw"
+                    breakpoints={[480, 768, 1080, 1440]}
                   />
                 </div>
               ))}
@@ -84,11 +84,11 @@ const safeItems = (Array.isArray(builder) ? builder : []).filter((block) =>
           <div class="grid">
             {safeItems.map((block) => (
               <div class="frame">
-                <Image
+                <OptimizedImage
                   alt=""
-                  layout="fullWidth"
                   src={`${ASSETS_URL}/${block.item.image}`}
-                  cdn="directus"
+                  sizes="(max-width: 1024px) 50vw, 17vw"
+                  breakpoints={[320, 480, 768]}
                 />
               </div>
             ))}

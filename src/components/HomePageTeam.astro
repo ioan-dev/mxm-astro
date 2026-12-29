@@ -1,6 +1,6 @@
 ---
 import { ASSETS_URL } from '../lib/constants';
-import { Image } from '@unpic/astro';
+import OptimizedImage from './OptimizedImage.astro';
 import Button from './Button.astro';
 const { headline = '', list, button } = Astro.props.item || [];
 
@@ -28,7 +28,13 @@ const btnRel = type === 'url' ? 'noopener noreferrer' : undefined;
                   <div class={`team__show ${index === 0 ? 'team__show--active' : ''}`}>
                     <div class="frame" data-frame-type="square">
                       <div class="team__show-image">
-                        <img src={`${ASSETS_URL}/${el.photo}`} alt={el.name} />
+                        <OptimizedImage
+                          src={`${ASSETS_URL}/${el.photo}`}
+                          alt={el.name || ''}
+                          aspectRatio={1 / 1}
+                          sizes="(max-width: 1024px) 100vw, 33vw"
+                          breakpoints={[480, 768, 1080]}
+                        />
                       </div>
                     </div>
                     <div class="team__show-footer text-small line-height-small">
@@ -49,14 +55,12 @@ const btnRel = type === 'url' ? 'noopener noreferrer' : undefined;
                   return (
                     <div class="team__item" data-team-name={el.name} data-team-post={el.position}>
                       <div class="frame" data-frame-type="square">
-                        <Image
+                        <OptimizedImage
                           alt=""
-                          layout="fullWidth"
                           aspectRatio={1 / 1}
-                          sizes="(max-width: 720px) 100vw, 50vw"
-                          breakpoints={[320, 720, 1440]}
+                          sizes="(max-width: 720px) 25vw, 12vw"
+                          breakpoints={[240, 360, 480]}
                           src={`${ASSETS_URL}/${el.photo}`}
-                          cdn="directus"
                         />
                       </div>
                     </div>
@@ -92,14 +96,12 @@ const btnRel = type === 'url' ? 'noopener noreferrer' : undefined;
                       <div class="team__slider-card">
                         <div class="team__slider-image">
                           <div class="frame" data-frame-type="square">
-                            <Image
+                            <OptimizedImage
                               alt=""
-                              layout="fullWidth"
                               aspectRatio={1 / 1}
                               sizes="(max-width: 720px) 100vw, 50vw"
-                              breakpoints={[320]}
+                              breakpoints={[360, 540, 768]}
                               src={`${ASSETS_URL}/${el.photo}`}
-                              cdn="directus"
                             />
                           </div>
                         </div>
@@ -170,14 +172,12 @@ const btnRel = type === 'url' ? 'noopener noreferrer' : undefined;
                     <div class="swiper-slide">
                       <div class="team__slider-miniatures-card">
                         <div class="frame" data-frame-type="square">
-                          <Image
+                          <OptimizedImage
                             alt=""
-                            layout="fullWidth"
                             aspectRatio={1 / 1}
-                            sizes="(max-width: 720px) 100vw, 50vw"
-                            breakpoints={[320]}
+                            sizes="25vw"
+                            breakpoints={[200, 320]}
                             src={`${ASSETS_URL}/${el.photo}`}
-                            cdn="directus"
                           />
                         </div>
                       </div>

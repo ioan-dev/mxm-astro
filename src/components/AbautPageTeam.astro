@@ -3,7 +3,7 @@ const { intro_text, about_team } = Astro.props;
 const { layout, headline, editor_top, editor_left, editor_right } = intro_text;
 
 import { ASSETS_URL } from '../lib/constants';
-import { Image } from '@unpic/astro';
+import OptimizedImage from './OptimizedImage.astro';
 
 const layoutClasses = {
   columns: 'text-block--columns',
@@ -75,11 +75,11 @@ const currentLayout = validLayouts.includes(layout) ? layout : 'columns';
             return (
               <div class="team__item">
                 <div class="frame">
-                  <Image
-                    alt=""
-                    layout="fullWidth"
+                  <OptimizedImage
+                    alt={item.name || ''}
                     src={`${ASSETS_URL}/${item.photo}`}
-                    cdn="directus"
+                    sizes="(max-width: 1024px) 50vw, 25vw"
+                    breakpoints={[320, 480, 768]}
                   />
                 </div>
               </div>

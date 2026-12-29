@@ -1,6 +1,6 @@
 ---
 import { ASSETS_URL } from '../lib/constants';
-import { Image } from '@unpic/astro';
+import OptimizedImage from './OptimizedImage.astro';
 import Button from './Button.astro';
 const { headline, row, button, mobile_view } = Astro.props.item || {};
 const allProjects = row.flatMap((rowItem: any) => {
@@ -35,11 +35,11 @@ const btnRel = type === 'url' ? 'noopener noreferrer' : undefined;
             <a href={`/projects/${project.slug}`} class="projects__card" data-case={project.title}>
               <div class="projects__overlay-wrapper">
                 <div class="frame">
-                  <Image
-                    alt=""
-                    layout="fullWidth"
+                  <OptimizedImage
+                    alt={project.title || ''}
                     src={`${ASSETS_URL}/${previewId}`}
-                    cdn="directus"
+                    sizes="(max-width: 1024px) 50vw, 17vw"
+                    breakpoints={[320, 480, 768]}
                   />
                 </div>
               </div>
@@ -62,11 +62,11 @@ const btnRel = type === 'url' ? 'noopener noreferrer' : undefined;
             <a href={`/projects/${project.slug}`} class="projects__card" data-case={project.title}>
               <div class="projects__overlay-wrapper">
                 <div class="frame">
-                  <Image
-                    alt=""
-                    layout="fullWidth"
+                  <OptimizedImage
+                    alt={project.title || ''}
                     src={`${ASSETS_URL}/${previewId}`}
-                    cdn="directus"
+                    sizes="50vw"
+                    breakpoints={[320, 480, 768]}
                   />
                 </div>
               </div>

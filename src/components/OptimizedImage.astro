@@ -1,0 +1,55 @@
+---
+import { Image } from '@unpic/astro';
+import { ASSETS_URL } from '../lib/constants';
+
+interface Props {
+  src: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+  layout?: 'constrained' | 'fullWidth' | 'fixed';
+  aspectRatio?: number;
+  sizes?: string;
+  breakpoints?: number[];
+  loading?: 'eager' | 'lazy';
+  decoding?: 'async' | 'sync' | 'auto';
+  priority?: boolean;
+  quality?: number;
+  class?: string;
+}
+
+const {
+  src,
+  alt = '',
+  width,
+  height,
+  layout = 'fullWidth',
+  aspectRatio,
+  sizes,
+  breakpoints = [480, 768, 1080, 1440, 1920],
+  loading,
+  decoding,
+  priority = false,
+  quality = 82,
+  class: className,
+} = Astro.props;
+
+const fullSrc = src.startsWith('http') ? src : `${ASSETS_URL}/${src}`;
+---
+
+<Image
+  src={fullSrc}
+  alt={alt}
+  width={width}
+  height={height}
+  layout={layout}
+  aspectRatio={aspectRatio}
+  sizes={sizes}
+  breakpoints={breakpoints}
+  loading={loading}
+  decoding={decoding}
+  priority={priority}
+  cdn="directus"
+  operations={{ directus: { format: 'webp', quality } }}
+  class={className}
+/>

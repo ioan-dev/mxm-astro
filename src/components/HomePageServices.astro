@@ -1,6 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { Image } from '@unpic/astro';
+import OptimizedImage from './OptimizedImage.astro';
 import { ASSETS_URL } from '../lib/constants';
 
 const { contents_block } = Astro.props.item || {};
@@ -53,13 +53,13 @@ const { contents_block } = Astro.props.item || {};
                         <div class="accordion_preview" data-accordion-preview>
                           {itemData.preview && ( // если preview есть — рендерим, нет — пропускаем
                             <div class="frame" data-frame-type="square">
-                              <Image
+                              <OptimizedImage
                                 alt=""
+                                layout="constrained"
                                 width={180}
                                 height={180}
-                                breakpoints={[610, 1080, 1920]}
+                                breakpoints={[180, 360]}
                                 src={`${ASSETS_URL}/${itemData.preview}`}
-                                cdn="directus"
                               />
                             </div>
                           )}
@@ -87,11 +87,11 @@ const { contents_block } = Astro.props.item || {};
                           {itemData.preview && (
                             <div class="accordion_preview" data-accordion-preview>
                               <div class="frame" data-frame-type="square">
-                                <Image
+                                <OptimizedImage
                                   alt=""
-                                  layout="fullWidth"
+                                  sizes="(max-width: 1024px) 50vw, 180px"
+                                  breakpoints={[200, 360, 480]}
                                   src={`${ASSETS_URL}/${itemData.preview}`}
-                                  cdn="directus"
                                 />
                               </div>
                             </div>

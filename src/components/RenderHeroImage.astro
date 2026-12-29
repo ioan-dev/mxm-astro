@@ -1,5 +1,5 @@
 ---
-import { Image } from '@unpic/astro';
+import OptimizedImage from './OptimizedImage.astro';
 const { imageData, ASSETS_URL, index } = Astro.props;
 const img = imageData?.item;
 
@@ -15,14 +15,13 @@ const direction = index === 0 ? 'up' : 'down';
   data-hero-image={direction}
   data-frame-type="vh"
 >
-  <Image
+  <OptimizedImage
     alt=""
-    layout="fullWidth"
-    priority
-    breakpoints={[610, 1080, 1920]}
+    priority={index === 0}
+    sizes="(max-width: 1024px) 100vw, 33vw"
+    breakpoints={[480, 768, 1080, 1440]}
     aspectRatio={247 / 353}
     src={`${ASSETS_URL}/${img.image}`}
-    cdn="directus"
   />
 </div>
 
