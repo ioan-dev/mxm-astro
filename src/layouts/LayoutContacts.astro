@@ -1,4 +1,5 @@
 ---
+import CookieBanner from '../components/CookieBanner.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { getGlobals } from '../lib/queries/globals';
@@ -45,6 +46,7 @@ const robots = [noIndex ? 'noindex' : null, noFollow ? 'nofollow' : null].filter
   <body class={isProject ? 'page-project' : ''}>
     <Header />
     <slot />
+    <CookieBanner />
   </body>
 </html>
 

@@ -1,0 +1,160 @@
+---
+import Button from './Button.astro';
+---
+
+<div class="cookie-banner" data-cookie-banner role="region" aria-label="Уведомление о cookie" hidden>
+  <div class="cookie-banner__inner">
+    <p class="cookie-banner__text">
+      Этот сайт использует <a href="/politika-konfidentsialnosti-faylov-cookie/">cookies</a> для сбора
+      статистики и анализа работы сайта. Просим согласиться на сбор и обработку ваших метаданных
+      или отключить cookies в настройках браузера. Подробнее вы можете ознакомиться в нашей{' '}
+      <a href="/politika-konfidentsialnosti/">Политике конфиденциальности.</a>
+    </p>
+    <Button class="cookie-banner__btn" type="button" data-cookie-accept>СОГЛАШАЮСЬ</Button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'cookie-consent';
+
+  function initCookieBanner() {
+    const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
+    const acceptBtn = banner?.querySelector<HTMLButtonElement>('[data-cookie-accept]');
+    if (!banner || !acceptBtn) return;
+
+    let accepted = false;
+    try {
+      accepted = localStorage.getItem(STORAGE_KEY) === 'accepted';
+    } catch {
+      accepted = false;
+    }
+
+    if (accepted) {
+      banner.hidden = true;
+      return;
+    }
+
+    banner.hidden = false;
+
+    if (acceptBtn.dataset.bound === 'true') return;
+    acceptBtn.dataset.bound = 'true';
+
+    acceptBtn.addEventListener('click', () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, 'accepted');
+      } catch {
+        // ignore storage errors (private mode, blocked storage)
+      }
+      banner.classList.add('is-closing');
+      banner.addEventListener(
+        'transitionend',
+        () => {
+          banner.hidden = true;
+        },
+        { once: true }
+      );
+      window.setTimeout(() => {
+        banner.hidden = true;
+      }, 250);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCookieBanner);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCookieBanner);
+  } else {
+    initCookieBanner();
+  }
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    left: var(--spacing-4);
+    right: var(--spacing-4);
+    bottom: var(--spacing-4);
+    z-index: 80;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .cookie-banner[hidden] {
+    display: none;
+  }
+
+  .cookie-banner.is-closing {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .cookie-banner__inner {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-6);
+    padding: var(--spacing-4) var(--spacing-6);
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-bg-secondary);
+    border-radius: var(--border-radius-m);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .cookie-banner__text {
+    font-family: var(--font-vela);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: var(--ls-medium);
+    color: var(--color-text-primary);
+    margin: 0;
+  }
+
+  .cookie-banner__text a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  .cookie-banner__inner :global(.cookie-banner__btn) {
+    flex-shrink: 0;
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  @media (--tablet) {
+    .cookie-banner {
+      left: var(--spacing-3);
+      right: var(--spacing-3);
+      bottom: var(--spacing-3);
+    }
+
+    .cookie-banner__inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--spacing-3);
+      padding: var(--spacing-3) var(--spacing-4);
+    }
+
+    .cookie-banner__text {
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .cookie-banner__inner :global(.cookie-banner__btn) {
+      width: 100%;
+      font-size: 10px;
+      padding: var(--spacing-3);
+    }
+  }
+</style>
